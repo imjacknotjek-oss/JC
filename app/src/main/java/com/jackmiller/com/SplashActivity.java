@@ -35,7 +35,7 @@ public class SplashActivity extends Activity {
         root.addView(logo, new LinearLayout.LayoutParams(112, 112));
 
         TextView title = new TextView(this);
-        title.setText("JC Assistant");
+        title.setText("JC Wallet");
         title.setTextColor(Color.rgb(255, 248, 240));
         title.setTextSize(25);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
