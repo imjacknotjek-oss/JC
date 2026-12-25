@@ -2,93 +2,21 @@ package com.jackmiller.com;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public final class LocalStore {
-    private static final String PREFS = "jc_assistant_local";
-    private final SharedPreferences prefs;
-
-    public LocalStore(Context context) {
-        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    public synchronized void addMessage(String text, boolean fromUser) {
-        JSONArray list = messages();
-        JSONObject item = new JSONObject();
-        try {
-            item.put("text", text);
-            item.put("user", fromUser);
-            item.put("time", System.currentTimeMillis());
-            list.put(item);
-            prefs.edit().putString("messages", list.toString()).apply();
-        } catch (JSONException ignored) { }
-    }
-
-    public synchronized List<JSONObject> getMessages() {
-        JSONArray list = messages();
-        List<JSONObject> result = new ArrayList<>();
-        for (int i = 0; i < list.length(); i++) {
-            JSONObject item = list.optJSONObject(i);
-            if (item != null) result.add(item);
-        }
-        return result;
-    }
-
-    public synchronized void clearMessages() {
-        prefs.edit().remove("messages").apply();
-    }
-
-    public String getTheme() {
-        return prefs.getString("theme", "Colossal Premium");
-    }
-
-    public void setTheme(String theme) {
-        prefs.edit().putString("theme", theme).apply();
-    }
-
-    public String getLanguage() {
-        return prefs.getString("language", "Indonesia");
-    }
-
-    public void setLanguage(String language) {
-        prefs.edit().putString("language", language).apply();
-    }
-
-    public synchronized void addProject(String name) {
-        JSONArray list = projects();
-        list.put(name);
-        prefs.edit().putString("projects", list.toString()).apply();
-    }
-
-    public synchronized List<String> getProjects() {
-        JSONArray list = projects();
-        List<String> result = new ArrayList<>();
-        for (int i = 0; i < list.length(); i++) {
-            String value = list.optString(i, "");
-            if (!value.isEmpty()) result.add(value);
-        }
-        return result;
-    }
-
-    public String getOption(String key, String fallback) {
-        return prefs.getString("option_" + key, fallback);
-    }
-
-    public void setOption(String key, String value) {
-        prefs.edit().putString("option_" + key, value).apply();
-    }
-
-    private JSONArray messages() {
-        try { return new JSONArray(prefs.getString("messages", "[]")); }
-        catch (JSONException e) { return new JSONArray(); }
-    }
-
-    private JSONArray projects() {
-        try { return new JSONArray(prefs.getString("projects", "[]")); }
-        catch (JSONException e) { return new JSONArray(); }
-    }
+    private final SharedPreferences p;
+    public LocalStore(Context c){p=c.getSharedPreferences("jc_wallet_demo",Context.MODE_PRIVATE);}
+    public synchronized long getBalance(){return p.getLong("balance",125000);}
+    public String getWalletId(){return p.getString("wallet_id","JC"+String.valueOf(100000+(Math.abs("jc-wallet-demo".hashCode())%899999)));}
+    public synchronized void topup(long amount){p.edit().putLong("balance",getBalance()+amount).apply();add("SALDO DEMO MASUK",amount);}
+    public synchronized void transfer(String target,long amount){p.edit().putLong("balance",getBalance()-amount).apply();add("TRANSFER DEMO ke "+target,-amount);}
+    private void add(String title,long amount){JSONArray a=transactions();JSONObject o=new JSONObject();try{o.put("title",title);o.put("amount",amount);o.put("time",System.currentTimeMillis());a.put(0,o);while(a.length()>200)a.remove(a.length()-1);p.edit().putString("transactions",a.toString()).apply();}catch(Exception ignored){}}
+    public synchronized int getTransactionCount(){return transactions().length();}
+    public synchronized List<String> getRecentTransactions(int max){JSONArray a=transactions();List<String> out=new ArrayList<>();for(int i=0;i<a.length()&&i<max;i++){JSONObject o=a.optJSONObject(i);if(o!=null){long n=o.optLong("amount");String sign=n>=0?"+":"−";out.add(o.optString("title")+"\n"+sign+java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id","ID")).format(Math.abs(n)).replace(",00",""));}}return out;}
+    public synchronized void clearTransactions(){p.edit().remove("transactions").apply();}
+    private JSONArray transactions(){try{return new JSONArray(p.getString("transactions","[]"));}catch(Exception e){return new JSONArray();}}
 }
