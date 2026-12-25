@@ -74,6 +74,14 @@ public final class LocalStore {
         return result;
     }
 
+    public String getOption(String key, String fallback) {
+        return prefs.getString("option_" + key, fallback);
+    }
+
+    public void setOption(String key, String value) {
+        prefs.edit().putString("option_" + key, value).apply();
+    }
+
     private JSONArray messages() {
         try { return new JSONArray(prefs.getString("messages", "[]")); }
         catch (JSONException e) { return new JSONArray(); }

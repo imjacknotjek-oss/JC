@@ -26,10 +26,10 @@ import java.util.List;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private final int ivory = Color.rgb(255, 248, 240);
-    private final int dark = Color.rgb(26, 15, 10);
-    private final int orange = Color.rgb(194, 65, 12);
-    private final int mocha = Color.rgb(74, 44, 26);
+    private int ivory = Color.rgb(255, 248, 240);
+    private int dark = Color.rgb(26, 15, 10);
+    private int orange = Color.rgb(194, 65, 12);
+    private int mocha = Color.rgb(74, 44, 26);
     private static final int REQ_IMAGE = 710;
     private static final int REQ_FILE = 711;
     private static final int REQ_CAMERA = 712;
@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         store = new LocalStore(this);
         theme = store.getTheme();
+        applyPalette();
         getWindow().setStatusBarColor(dark);
         getWindow().setNavigationBarColor(dark);
         buildShell();
@@ -81,8 +82,12 @@ public class MainActivity extends Activity {
         nav.setPadding(7, 8, 7, 8);
         nav.setBackgroundColor(Color.WHITE);
         String[] pages = {"Chat", "Riwayat", "Proyek", "Pengaturan"};
-        for (String item : pages) {
-            TextView tab = text(item, 11, mocha, true);
+        String[] labels = "English".equals(store.getLanguage())
+            ? new String[]{"Chat", "History", "Projects", "Settings"}
+            : new String[]{"Chat", "Riwayat", "Proyek", "Pengaturan"};
+        for (int i = 0; i < pages.length; i++) {
+            final String item = pages[i];
+            TextView tab = text(labels[i], 11, mocha, true);
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(3, 13, 3, 13);
             nav.addView(tab, new LinearLayout.LayoutParams(0, -2, 1));
@@ -313,6 +318,8 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Pilih tema").setItems(choices, (d, which) -> {
                 theme = choices[which];
                 store.setTheme(theme);
+                applyPalette();
+                buildShell();
                 showPage("Pengaturan");
             }).show();
         });
@@ -320,9 +327,26 @@ public class MainActivity extends Activity {
         TextView language = action("Bahasa\n" + store.getLanguage());
         language.setOnClickListener(v -> {
             store.setLanguage("Indonesia".equals(store.getLanguage()) ? "English" : "Indonesia");
+            buildShell();
             showPage("Pengaturan");
         });
         pageBox.addView(language);
+
+        addPreference(pageBox, "Gaya jawaban", "answer_style",
+            new String[]{"Seimbang", "Ramah", "Profesional", "Ringkas"});
+        addPreference(pageBox, "Panjang jawaban", "answer_length",
+            new String[]{"Singkat", "Seimbang", "Detail"});
+        addPreference(pageBox, "Format jawaban", "answer_format",
+            new String[]{"Otomatis", "Markdown", "Teks biasa"});
+        addPreference(pageBox, "Kecepatan suara", "voice_rate",
+            new String[]{"Lambat", "Normal", "Cepat"});
+        TextView voiceRead = action("Bacakan jawaban: " + store.getOption("read_aloud", "Tidak"));
+        voiceRead.setOnClickListener(v -> {
+            store.setOption("read_aloud", "Ya".equals(store.getOption("read_aloud", "Tidak")) ? "Tidak" : "Ya");
+            showPage("Pengaturan");
+        });
+        pageBox.addView(voiceRead);
+
         TextView bug = action("Laporkan bug");
         bug.setOnClickListener(v -> sendEmail("Laporan Bug JC Assistant"));
         pageBox.addView(bug);
@@ -334,6 +358,39 @@ public class MainActivity extends Activity {
         notice.setPadding(14, 14, 14, 14);
         notice.setBackground(cardBackground());
         pageBox.addView(notice);
+    }
+
+    private void addPreference(LinearLayout box, String label, String key, String[] choices) {
+        TextView row = action(label + "\\n" + store.getOption(key, choices[0]));
+        row.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(label)
+            .setItems(choices, (d, which) -> {
+                store.setOption(key, choices[which]);
+                showPage("Pengaturan");
+            }).show());
+        box.addView(row);
+    }
+
+    private void applyPalette() {
+        if ("HyperOS".equals(theme)) {
+            ivory = Color.rgb(241, 245, 249); dark = Color.rgb(23, 37, 84);
+            orange = Color.rgb(37, 99, 235); mocha = Color.rgb(30, 64, 175);
+        } else if ("LineageOS".equals(theme)) {
+            ivory = Color.rgb(241, 248, 233); dark = Color.rgb(16, 42, 29);
+            orange = Color.rgb(46, 125, 50); mocha = Color.rgb(51, 105, 30);
+        } else if ("iOS Liquid Glass".equals(theme)) {
+            ivory = Color.rgb(240, 244, 250); dark = Color.rgb(16, 24, 39);
+            orange = Color.rgb(79, 131, 204); mocha = Color.rgb(51, 91, 145);
+        } else if ("One UI".equals(theme)) {
+            ivory = Color.rgb(247, 241, 255); dark = Color.rgb(33, 23, 46);
+            orange = Color.rgb(123, 74, 178); mocha = Color.rgb(85, 55, 123);
+        } else {
+            ivory = Color.rgb(255, 248, 240); dark = Color.rgb(26, 15, 10);
+            orange = Color.rgb(194, 65, 12); mocha = Color.rgb(74, 44, 26);
+        }
+        if (Build.VERSION.SDK_INT >= 21) {
+            getWindow().setStatusBarColor(dark);
+            getWindow().setNavigationBarColor(dark);
+        }
     }
 
     private void sendEmail(String subject) {
