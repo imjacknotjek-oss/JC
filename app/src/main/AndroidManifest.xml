@@ -3,6 +3,7 @@
     <application
         android:allowBackup="true"
         android:label="JC Assistant"
+        android:icon="@drawable/ic_jc_logo"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
