@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
         TextView clear=button("Hapus riwayat demo");clear.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Hapus seluruh riwayat simulasi?").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{store.clearTransactions();render();}).show());body.addView(clear);
         body.addView(note());
     }
-    private LinearLayout card(int color){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(16,16,16,16);x.setBackground(round(color,22));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=17;body.addView(x,p);return x;}
+    private LinearLayout card(int color){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(16,16,16,16);x.setBackground(round(color,22));return x;}
     private TextView tile(String icon,String title,Runnable run){TextView t=label(icon+"\n"+title,13,INK,true);t.setGravity(Gravity.CENTER);t.setBackground(round(Color.WHITE,18));t.setOnClickListener(v->run.run());return t;}
     private void simulateTopup(){EditText e=field("Nominal (Rp)");e.setInputType(InputType.TYPE_CLASS_NUMBER);new AlertDialog.Builder(this).setTitle("Isi saldo demo").setView(e).setNegativeButton("Batal",null).setPositiveButton("Tambah",(d,w)->{try{long n=Long.parseLong(e.getText().toString());if(n<1000||n>10000000)throw new Exception();store.topup(n);render();}catch(Exception ex){toast("Nominal Rp1.000–Rp10.000.000.");}}).show();}
     private TextView section(String s){TextView t=label(s,16,INK,true);t.setPadding(0,20,0,9);return t;}
