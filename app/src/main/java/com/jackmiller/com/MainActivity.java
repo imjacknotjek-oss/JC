@@ -256,16 +256,15 @@ public class MainActivity extends Activity {
     private LinearLayout card(int color){
         LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(16,16,16,16);x.setBackground(round(color,22));return x;
     }
-    private TextView tile(String icon,String title,Runnable run){
+    private LinearLayout tile(String icon,String title,Runnable run){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setGravity(Gravity.CENTER);
         box.setBackground(round(WHITE,17));
         TextView i=label(icon,23,accent,true);i.setGravity(Gravity.CENTER);
         TextView t=label(title,11,INK,true);t.setGravity(Gravity.CENTER);
         box.addView(i);box.addView(t);
         box.setOnClickListener(v->run.run());
-        return wrapAsText(box);
+        return box;
     }
-    private TextView wrapAsText(LinearLayout box){TextView proxy=label("",1,INK,false);proxy.setVisibility(View.GONE);box.setTag(proxy);return proxy;}
     private void simulateTopup(){
         EditText e=field("Nominal (Rp)");e.setInputType(InputType.TYPE_CLASS_NUMBER);
         new AlertDialog.Builder(this).setTitle("Isi saldo demo").setView(e).setNegativeButton("Batal",null)
