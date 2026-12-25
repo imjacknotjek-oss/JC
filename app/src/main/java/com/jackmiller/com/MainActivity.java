@@ -1,11 +1,19 @@
 package com.jackmiller.com;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
@@ -13,6 +21,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
 
@@ -21,10 +30,15 @@ public class MainActivity extends Activity {
     private final int dark = Color.rgb(26, 15, 10);
     private final int orange = Color.rgb(194, 65, 12);
     private final int mocha = Color.rgb(74, 44, 26);
+    private static final int REQ_IMAGE = 710;
+    private static final int REQ_FILE = 711;
+    private static final int REQ_CAMERA = 712;
+    private static final int REQ_VOICE = 713;
+    private static final int REQ_MIC_PERMISSION = 714;
     private LocalStore store;
     private LinearLayout root;
     private LinearLayout content;
-    private String page = "Chat";
+    private EditText activeInput;
     private String theme = "Colossal Premium";
 
     @Override protected void onCreate(Bundle state) {
@@ -41,12 +55,10 @@ public class MainActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(ivory);
-
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(20, 15, 20, 15);
         header.setBackgroundColor(dark);
-
         TextView mark = text("JC", 17, ivory, true);
         mark.setGravity(Gravity.CENTER);
         GradientDrawable markBg = new GradientDrawable();
@@ -54,7 +66,6 @@ public class MainActivity extends Activity {
         markBg.setCornerRadius(18);
         mark.setBackground(markBg);
         header.addView(mark, new LinearLayout.LayoutParams(42, 42));
-
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(12, 0, 0, 0);
@@ -63,11 +74,9 @@ public class MainActivity extends Activity {
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
         header.addView(text("1.0.0", 11, Color.rgb(220, 190, 165), false));
         root.addView(header);
-
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-
         LinearLayout nav = new LinearLayout(this);
         nav.setPadding(7, 8, 7, 8);
         nav.setBackgroundColor(Color.WHITE);
@@ -84,7 +93,6 @@ public class MainActivity extends Activity {
     }
 
     private void showPage(String selected) {
-        page = selected;
         content.removeAllViews();
         if ("Chat".equals(selected)) showChat();
         else if ("Riwayat".equals(selected)) showHistory();
@@ -97,59 +105,59 @@ public class MainActivity extends Activity {
         area.setOrientation(LinearLayout.VERTICAL);
         area.setPadding(16, 15, 16, 10);
         content.addView(area, new LinearLayout.LayoutParams(-1, -1));
-
-        TextView heading = text("Percakapan baru", 21, dark, true);
-        area.addView(heading);
+        area.addView(text("Percakapan baru", 21, dark, true));
         TextView sub = text("Tempat ide dan pekerjaanmu dimulai.", 12, mocha, false);
         sub.setPadding(0, 4, 0, 12);
         area.addView(sub);
-
         ScrollView scroll = new ScrollView(this);
         LinearLayout messages = new LinearLayout(this);
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setPadding(0, 4, 0, 8);
         scroll.addView(messages);
         area.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
         List<JSONObject> history = store.getMessages();
         if (history.isEmpty()) {
             addBubble(messages, "Halo! Aku JC Assistant. Aku siap membantu menyusun ide, menulis, dan mencari solusi. Integrasi AI akan diaktifkan setelah penyedia AI dikonfigurasi.", false);
         } else {
-            for (JSONObject item : history) {
-                addBubble(messages, item.optString("text"), item.optBoolean("user"));
-            }
+            for (JSONObject item : history) addBubble(messages, item.optString("text"), item.optBoolean("user"));
         }
 
         LinearLayout composer = new LinearLayout(this);
         composer.setGravity(Gravity.CENTER_VERTICAL);
-        composer.setPadding(10, 8, 10, 8);
+        composer.setPadding(8, 8, 8, 8);
         GradientDrawable composerBg = new GradientDrawable();
         composerBg.setColor(Color.WHITE);
         composerBg.setCornerRadius(24);
         composer.setBackground(composerBg);
 
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setTextSize(14);
-        input.setHint("Tulis pesan...");
-        input.setPadding(12, 7, 12, 7);
+        TextView attach = tool("＋");
+        composer.addView(attach, new LinearLayout.LayoutParams(38, 42));
+        attach.setOnClickListener(v -> showAttachmentOptions());
+
+        TextView mic = tool("🎙");
+        composer.addView(mic, new LinearLayout.LayoutParams(38, 42));
+        mic.setOnClickListener(v -> startVoiceInput());
+
+        activeInput = new EditText(this);
+        activeInput.setSingleLine(true);
+        activeInput.setTextSize(14);
+        activeInput.setHint("Tulis pesan...");
+        activeInput.setPadding(10, 7, 10, 7);
         GradientDrawable inputBg = new GradientDrawable();
         inputBg.setColor(ivory);
         inputBg.setCornerRadius(20);
-        input.setBackground(inputBg);
-        composer.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
+        activeInput.setBackground(inputBg);
+        composer.addView(activeInput, new LinearLayout.LayoutParams(0, -2, 1));
 
-        TextView send = text("↑", 21, Color.WHITE, true);
-        send.setGravity(Gravity.CENTER);
+        TextView send = tool("↑");
+        send.setTextColor(Color.WHITE);
         GradientDrawable sendBg = new GradientDrawable();
         sendBg.setColor(orange);
         sendBg.setCornerRadius(22);
         send.setBackground(sendBg);
-        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(44, 44);
-        sendParams.leftMargin = 8;
-        composer.addView(send, sendParams);
+        composer.addView(send, new LinearLayout.LayoutParams(42, 42));
         send.setOnClickListener(v -> {
-            String message = input.getText().toString().trim();
+            String message = activeInput.getText().toString().trim();
             if (message.isEmpty()) return;
             store.addMessage(message, true);
             store.addMessage("Integrasi AI belum aktif. Pesanmu tersimpan di perangkat. Pilih penyedia AI dan konfigurasi API secara aman untuk mengaktifkan jawaban langsung.", false);
@@ -158,14 +166,90 @@ public class MainActivity extends Activity {
         area.addView(composer);
     }
 
+    private void showAttachmentOptions() {
+        String[] options = {"Pilih gambar", "Ambil foto", "Pilih file"};
+        new AlertDialog.Builder(this).setTitle("Tambahkan lampiran")
+            .setItems(options, (dialog, which) -> {
+                try {
+                    if (which == 0) {
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        pick.setType("image/*");
+                        startActivityForResult(pick, REQ_IMAGE);
+                    } else if (which == 1) {
+                        Intent camera = new Intent("android.media.action.IMAGE_CAPTURE");
+                        startActivityForResult(camera, REQ_CAMERA);
+                    } else {
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        pick.setType("*/*");
+                        startActivityForResult(pick, REQ_FILE);
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(this, "Aplikasi untuk tindakan ini tidak tersedia.", Toast.LENGTH_SHORT).show();
+                }
+            }).show();
+    }
+
+    private void startVoiceInput() {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC_PERMISSION);
+            return;
+        }
+        launchVoiceRecognizer();
+    }
+
+    private void launchVoiceRecognizer() {
+        try {
+            Intent voice = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            voice.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            voice.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID");
+            voice.putExtra(RecognizerIntent.EXTRA_PROMPT, "Ucapkan pesan untuk JC Assistant");
+            startActivityForResult(voice, REQ_VOICE);
+        } catch (Exception e) {
+            Toast.makeText(this, "Layanan pengenalan suara tidak tersedia.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_MIC_PERMISSION && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+            launchVoiceRecognizer();
+        } else if (requestCode == REQ_MIC_PERMISSION) {
+            Toast.makeText(this, "Izin mikrofon diperlukan untuk input suara.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null) return;
+        if (requestCode == REQ_VOICE) {
+            ArrayList<String> words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (words != null && !words.isEmpty() && activeInput != null) activeInput.setText(words.get(0));
+        } else if (requestCode == REQ_IMAGE || requestCode == REQ_FILE) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                try { getContentResolver().takePersistableUriPermission(uri, data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                catch (Exception ignored) { }
+                String label = requestCode == REQ_IMAGE ? "Gambar dipilih: " : "File dipilih: ";
+                store.addMessage(label + uri.getLastPathSegment(), true);
+                Toast.makeText(this, "Lampiran dipilih. Pengiriman ke AI menunggu integrasi provider.", Toast.LENGTH_LONG).show();
+                showPage("Chat");
+            }
+        } else if (requestCode == REQ_CAMERA) {
+            store.addMessage("Foto diambil. Pengiriman ke AI menunggu integrasi provider.", true);
+            Toast.makeText(this, "Foto berhasil diambil.", Toast.LENGTH_SHORT).show();
+            showPage("Chat");
+        }
+    }
+
     private void showHistory() {
         LinearLayout pageBox = pageBox();
         pageBox.addView(text("Riwayat percakapan", 21, dark, true));
         pageBox.addView(text("Disimpan secara lokal di perangkat ini.", 12, mocha, false));
         List<JSONObject> items = store.getMessages();
-        if (items.isEmpty()) {
-            pageBox.addView(emptyState("Belum ada riwayat", "Pesan yang kamu kirim akan muncul di sini."));
-        } else {
+        if (items.isEmpty()) pageBox.addView(emptyState("Belum ada riwayat", "Pesan yang kamu kirim akan muncul di sini."));
+        else {
             for (JSONObject item : items) {
                 String prefix = item.optBoolean("user") ? "Kamu" : "JC Assistant";
                 TextView row = text(prefix + "\n" + item.optString("text"), 13, dark, false);
@@ -235,17 +319,31 @@ public class MainActivity extends Activity {
         pageBox.addView(themeRow);
         TextView language = action("Bahasa\n" + store.getLanguage());
         language.setOnClickListener(v -> {
-            String next = "Indonesia".equals(store.getLanguage()) ? "English" : "Indonesia";
-            store.setLanguage(next);
+            store.setLanguage("Indonesia".equals(store.getLanguage()) ? "English" : "Indonesia");
             showPage("Pengaturan");
         });
         pageBox.addView(language);
-        TextView about = action("Tentang JC Assistant\nVersi 1.0.0 • Create By: Avai d Erlangga");
-        pageBox.addView(about);
-        TextView notice = text("Privasi: percakapan dan proyek disimpan lokal pada perangkat. Fitur AI, sinkronisasi, lampiran, dan voice belum aktif pada build fondasi ini.", 12, mocha, false);
+        TextView bug = action("Laporkan bug");
+        bug.setOnClickListener(v -> sendEmail("Laporan Bug JC Assistant"));
+        pageBox.addView(bug);
+        TextView request = action("Permintaan fitur");
+        request.setOnClickListener(v -> sendEmail("Permintaan Fitur JC Assistant"));
+        pageBox.addView(request);
+        pageBox.addView(action("Tentang JC Assistant\nVersi 1.0.0 • Create By: Avai d Erlangga"));
+        TextView notice = text("Privasi: percakapan dan proyek disimpan lokal pada perangkat. Lampiran dan input suara tersedia di antarmuka; pengiriman ke AI dan Voice Mode realtime menunggu konfigurasi penyedia AI.", 12, mocha, false);
         notice.setPadding(14, 14, 14, 14);
         notice.setBackground(cardBackground());
         pageBox.addView(notice);
+    }
+
+    private void sendEmail(String subject) {
+        try {
+            Intent email = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:imjacknotjek@gmail.com"));
+            email.putExtra(Intent.EXTRA_SUBJECT, subject);
+            startActivity(Intent.createChooser(email, "Kirim email"));
+        } catch (Exception e) {
+            Toast.makeText(this, "Aplikasi email tidak tersedia.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private LinearLayout pageBox() {
@@ -275,6 +373,12 @@ public class MainActivity extends Activity {
         return view;
     }
 
+    private TextView tool(String label) {
+        TextView view = text(label, 17, mocha, true);
+        view.setGravity(Gravity.CENTER);
+        return view;
+    }
+
     private GradientDrawable cardBackground() {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.WHITE);
@@ -289,6 +393,22 @@ public class MainActivity extends Activity {
         view.setTextSize(size);
         view.setTextColor(color);
         if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        view.setOnLongClickListener(v -> {
+            String[] choices = {"Salin teks", "Bagikan teks", "Suka"};
+            new AlertDialog.Builder(this).setItems(choices, (dialog, which) -> {
+                if (which == 0) {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(ClipData.newPlainText("JC Assistant", value));
+                    Toast.makeText(this, "Teks disalin.", Toast.LENGTH_SHORT).show();
+                } else if (which == 1) {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_TEXT, value);
+                    startActivity(Intent.createChooser(share, "Bagikan"));
+                } else Toast.makeText(this, "Terima kasih atas penilaianmu.", Toast.LENGTH_SHORT).show();
+            }).show();
+            return true;
+        });
         return view;
     }
 
