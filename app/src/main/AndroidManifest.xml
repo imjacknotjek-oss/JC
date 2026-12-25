@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:allowBackup="true"
-        android:label="JC Assistant"
+        android:label="JC Wallet"
         android:icon="@drawable/ic_jc_logo"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
