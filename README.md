@@ -2,8 +2,8 @@
 
 **Dompet digital multi-pengguna — tahap prototipe**
 
-- Application ID: `com.jackmiller.com`
-- Version: `1.0.0`
+- Application ID: `com.jackmiller.jcwallet`
+- Version: `1.0.2`
 - Creator: Avai d Erlangga
 
 ## Arah produk
@@ -36,6 +36,6 @@ Fitur QRIS eksternal, penerimaan dana sungguhan, penyimpanan saldo uang elektron
 
 Bank Indonesia menjelaskan bahwa merchant QRIS mendaftar melalui PJP QRIS yang terdaftar, melengkapi data usaha/dokumen yang diminta, lalu menunggu verifikasi dan penerbitan Merchant ID serta QRIS. Penyelenggara jasa pembayaran juga memerlukan izin BI. Lihat [informasi QRIS Bank Indonesia](https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/QRIS/default.aspx) dan [perizinan sistem pembayaran](https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/perizinan/default.aspx).
 
-## Build
+## Pemeriksaan versi prototipe\n\n- Komponen UI dibuat tanpa memasang ulang child view ke parent yang sama.\n- Identitas dompet demo disimpan agar tetap konsisten pada perangkat.\n- Backup Android dinonaktifkan untuk mengurangi penyalinan data demo secara otomatis.\n- Saldo dan transaksi tetap lokal dan hanya untuk simulasi.\n\n## Build
 
 Build Android dikelola melalui GitHub Actions. APK prototipe tidak boleh dipasarkan sebagai layanan dompet digital atau QRIS aktif.
