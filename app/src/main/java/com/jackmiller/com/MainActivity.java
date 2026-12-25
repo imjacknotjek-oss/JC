@@ -361,7 +361,7 @@ public class MainActivity extends Activity {
     }
 
     private void addPreference(LinearLayout box, String label, String key, String[] choices) {
-        TextView row = action(label + "\\n" + store.getOption(key, choices[0]));
+        TextView row = action(label + "\n" + store.getOption(key, choices[0]));
         row.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(label)
             .setItems(choices, (d, which) -> {
                 store.setOption(key, choices[which]);
