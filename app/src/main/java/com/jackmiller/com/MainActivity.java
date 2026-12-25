@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         TextView logo=label("JC",18,Color.WHITE,true);logo.setGravity(Gravity.CENTER);logo.setBackground(round(ORANGE,16));header.addView(logo,new LinearLayout.LayoutParams(44,44));
         LinearLayout names=new LinearLayout(this);names.setOrientation(1);names.setPadding(12,0,0,0);names.addView(label("JC Wallet",19,Color.WHITE,true));names.addView(label("DOMPET DIGITAL • PROTOTIPE",9,0xFFE6B99C,true));header.addView(names,new LinearLayout.LayoutParams(0,-2,1));
         header.addView(label("● DEMO",10,0xFFFFB37D,true));root.addView(header);
-        body=new LinearLayout(this);body.setOrientation(1);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
+        body=new LinearLayout(this);body.setOrientation(1);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         nav=new LinearLayout(this);nav.setPadding(5,7,5,7);nav.setBackgroundColor(Color.WHITE);
         String[] tabs={"Beranda","QR Saya","Transfer","Aktivitas"};
@@ -79,7 +79,6 @@ public class MainActivity extends Activity {
         TextView clear=button("Hapus riwayat demo");clear.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Hapus seluruh riwayat simulasi?").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{store.clearTransactions();render();}).show());body.addView(clear);
         body.addView(note());
     }
-    private void simulateTopup(){EditText input=field("Nominal (Rp)");input.setInputType(InputType.TYPE_CLASS_NUMBER);new AlertDialog.Builder(this).setTitle("Isi saldo demo").setMessage("Saldo ini hanya untuk menguji tampilan dan alur.").setView(input).setNegativeButton("Batal",null).setPositiveButton("Tambah",(d,w)->{try{long n=Long.parseLong(input.getText().toString());if(n<1000||n>10000000){toast("Masukkan Rp1.000 sampai Rp10.000.000.");return;}store.topup(n);render();}catch(Exception e){toast("Nominal tidak valid.");}}).show();}
     private LinearLayout card(int color){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(16,16,16,16);x.setBackground(round(color,22));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=17;body.addView(x,p);return x;}
     private TextView tile(String icon,String title,Runnable run){TextView t=label(icon+"\n"+title,13,INK,true);t.setGravity(Gravity.CENTER);t.setBackground(round(Color.WHITE,18));t.setOnClickListener(v->run.run());return t;}
     private void simulateTopup(){EditText e=field("Nominal (Rp)");e.setInputType(InputType.TYPE_CLASS_NUMBER);new AlertDialog.Builder(this).setTitle("Isi saldo demo").setView(e).setNegativeButton("Batal",null).setPositiveButton("Tambah",(d,w)->{try{long n=Long.parseLong(e.getText().toString());if(n<1000||n>10000000)throw new Exception();store.topup(n);render();}catch(Exception ex){toast("Nominal Rp1.000–Rp10.000.000.");}}).show();}
