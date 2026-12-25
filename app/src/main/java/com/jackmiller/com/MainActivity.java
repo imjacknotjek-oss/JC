@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
         pageBox.addView(text("Atur pengalaman JC Assistant.", 12, mocha, false));
         TextView themeRow = action("Tema tampilan\n" + theme);
         themeRow.setOnClickListener(v -> {
-            String[] choices = {"Colossal Premium", "HyperOS", "LineageOS", "iOS Liquid Glass", "One UI"};
+            String[] choices = {"Colossal Premium", "HyperOS", "LineageOS", "iOS Liquid Glass Morphism", "One UI"};
             new AlertDialog.Builder(this).setTitle("Pilih tema").setItems(choices, (d, which) -> {
                 theme = choices[which];
                 store.setTheme(theme);
@@ -377,7 +377,7 @@ public class MainActivity extends Activity {
         } else if ("LineageOS".equals(theme)) {
             ivory = Color.rgb(241, 248, 233); dark = Color.rgb(16, 42, 29);
             orange = Color.rgb(46, 125, 50); mocha = Color.rgb(51, 105, 30);
-        } else if ("iOS Liquid Glass".equals(theme)) {
+        } else if ("iOS Liquid Glass Morphism".equals(theme)) {
             ivory = Color.rgb(240, 244, 250); dark = Color.rgb(16, 24, 39);
             orange = Color.rgb(79, 131, 204); mocha = Color.rgb(51, 91, 145);
         } else if ("One UI".equals(theme)) {
