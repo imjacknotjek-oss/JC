@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="jc_orange">#C2410C</color>
+    <color name="jc_mocha">#4A2C1A</color>
+    <color name="jc_mocha_light">#8B5A2B</color>
+    <color name="jc_dark">#1A0F0A</color>
+    <color name="jc_ivory">#FFF8F0</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/jc_orange</item>
+        <item name="android:navigationBarColor">@color/jc_dark</item>
+        <item name="android:statusBarColor">@color/jc_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/jc_ivory</item>
+    </style>
+</resources>
